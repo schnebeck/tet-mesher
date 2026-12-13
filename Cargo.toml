@@ -9,7 +9,7 @@
 
 [package]
 name = "tet-mesher"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Linear tetrahedral meshes of closed triangle surfaces, graded by a size field"
 license = "GPL-3.0-or-later"

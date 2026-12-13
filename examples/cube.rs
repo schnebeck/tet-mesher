@@ -10,10 +10,16 @@
 //! Run with `cargo run --example cube`, or with an edge length:
 //! `cargo run --example cube -- 0.1`. The surface of the cube is a grid
 //! whose spacing matches the edge length, so the tetrahedra at the surface
-//! and inside have about the same size.
+//! and inside have about the same size. The mesh is validated afterwards
+//! with all checks and with the quick ones, and the times of meshing and
+//! validation are printed; `cargo run --release --example cube -- 0.02`
+//! gives about a million tetrahedra.
 
 use std::collections::HashMap;
 
+use std::time::Instant;
+
+use tet_mesher::check::{validate_mesh, Checks};
 use tet_mesher::{mesh, Input, Options, Shell, UniformSize};
 
 /// Points of box surfaces on a common grid with the spacing `step`; a
@@ -69,7 +75,7 @@ fn main() {
     let size = std::env::args()
         .nth(1)
         .and_then(|text| text.parse::<f64>().ok())
-        .filter(|size| *size > 0.0 && *size <= 1.0)
+        .filter(|size| *size >= 0.01 && *size <= 1.0)
         .unwrap_or(0.2);
     let cells = (1.0 / size).ceil() as i64;
     let mut grid = Grid {
@@ -83,8 +89,13 @@ fn main() {
         shells: vec![shell],
     };
     let field = UniformSize::new(size);
-    match mesh(&input, &field, &Options::default()) {
+    let options = Options {
+        point_limit: 10_000_000,
+    };
+    let started = Instant::now();
+    match mesh(&input, &field, &options) {
         Ok((result, report)) => {
+            let meshing = started.elapsed().as_secs_f64();
             let improvement = report.improvement;
             let before = improvement.before.smallest;
             let after = improvement.after.smallest;
@@ -98,6 +109,16 @@ fn main() {
             println!("below 10 deg after {}", improvement.after.below_ten);
             println!("flips {}, moves {}", improvement.flips, improvement.moves);
             println!("blocks             {}", result.blocks.len());
+            println!("meshing            {meshing:.2} s");
+            for (name, checks) in [("all", Checks::default()), ("quick", Checks::quick())] {
+                let checked = validate_mesh(&result, &checks);
+                let share = 100.0 * checked.seconds / meshing;
+                let verdict = if checked.passed() { "passed" } else { "FAILED" };
+                println!(
+                    "{name:5} checks       {:.2} s ({share:.1} %), {verdict}",
+                    checked.seconds
+                );
+            }
         }
         Err(error) => {
             eprintln!("cube: {error}");

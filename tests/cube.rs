@@ -10,6 +10,7 @@
 mod common;
 
 use common::{assert_faces, assert_positive, assert_volumes, Builder};
+use tet_mesher::check::{validate_mesh, Checks};
 use tet_mesher::{improve, mesh, tetrahedralize, Options, UniformSize};
 
 #[test]
@@ -73,4 +74,19 @@ fn graded_size_field_puts_more_points_near_a_corner() {
     assert_positive(&result);
     assert_volumes(&result, &input);
     assert_faces(&result);
+}
+
+#[test]
+fn coarse_surface_with_a_fine_field_gives_a_valid_mesh() {
+    let mut builder = Builder::new(10.0);
+    let shell = builder.cuboid(0, [0, 0, 0], [1, 1, 1]);
+    let input = builder.input(vec![shell]);
+    for size in [2.0, 1.0] {
+        let field = UniformSize::new(size);
+        let (result, _) = mesh(&input, &field, &Options::default()).expect("cube meshes");
+        assert_positive(&result);
+        assert_volumes(&result, &input);
+        let report = validate_mesh(&result, &Checks::default());
+        assert!(report.passed(), "{report}");
+    }
 }

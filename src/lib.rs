@@ -18,6 +18,11 @@
 //! smoothing of the interior points and peeling of flat tetrahedra on free
 //! surfaces.
 //!
+//! [`formats`] reads surfaces from STL and OFF files and reads and writes
+//! tetrahedral meshes as CalculiX/Abaqus input decks and Gmsh files;
+//! [`check`] validates surfaces and meshes, also those of other tools. The
+//! command line program `tet-mesh` puts both in front of the mesher.
+//!
 //! ```
 //! use tet_mesher::{mesh, Input, Options, Shell, UniformSize};
 //!
@@ -42,12 +47,14 @@
 
 mod balls;
 mod boundary;
+pub mod check;
 mod classify;
 mod delaunay;
 mod error;
 mod field;
 mod flat;
 mod flip;
+pub mod formats;
 mod improve;
 mod input;
 mod insert;

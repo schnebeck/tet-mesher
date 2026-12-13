@@ -16,6 +16,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use tet_mesher::formats::Surface;
 use tet_mesher::shape::volume6;
 use tet_mesher::{enclosed_volume, Input, Mesh, Shell};
 
@@ -153,5 +154,18 @@ pub fn assert_faces(mesh: &Mesh) {
             key.sort_unstable();
             assert!(faces.contains(&key), "triangle {triangle:?} is no face");
         }
+    }
+}
+
+/// The surface of the box from `low` to `high` on a grid of spacing 1, one shell.
+pub fn box_surface(low: [i64; 3], high: [i64; 3]) -> Surface {
+    let mut builder = Builder::new(1.0);
+    let shell = builder.cuboid(0, low, high);
+    let input = builder.input(vec![shell]);
+    let shells = vec![0; input.shells[0].triangles.len()];
+    Surface {
+        points: input.points,
+        triangles: input.shells[0].triangles.clone(),
+        shells,
     }
 }

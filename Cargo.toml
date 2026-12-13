@@ -1,0 +1,30 @@
+# tet-mesher - Cargo.toml
+# Package manifest of the tetrahedral mesher library.
+#
+# Producer: Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# Generator: Claude Opus 5.5
+#
+# SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "tet-mesher"
+version = "0.1.0"
+edition = "2021"
+description = "Linear tetrahedral meshes of closed triangle surfaces, graded by a size field"
+license = "GPL-3.0-or-later"
+authors = ["Thorsten Schnebeck <thorsten.schnebeck@gmx.net>"]
+repository = "https://github.com/schnebeck/tet-mesher"
+readme = "README.md"
+keywords = ["mesh", "tetrahedral", "delaunay", "fem", "geometry"]
+categories = ["mathematics", "science", "graphics"]
+
+[dependencies]
+robust = "1"
+
+# The geometric predicates and the mesher run optimised in test builds too.
+[profile.dev.package.robust]
+opt-level = 3
+
+[profile.test]
+opt-level = 2

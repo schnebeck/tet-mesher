@@ -35,13 +35,13 @@ fn point_limit_refuses_a_fine_mesh() {
 fn point_limit_counts_the_input_points() {
     let options = Options { point_limit: 4 };
     let result = mesh(&cube(), &UniformSize::new(1.0), &options);
-    assert_eq!(
-        result.err(),
-        Some(Error::TooManyPoints {
-            points: 8,
-            limit: 4
-        })
-    );
+    match result {
+        Err(Error::TooManyPoints { points, limit }) => {
+            assert_eq!(limit, 4);
+            assert!(points >= 8);
+        }
+        other => panic!("expected the point limit, got {other:?}"),
+    }
 }
 
 #[test]

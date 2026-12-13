@@ -3,6 +3,16 @@
 All notable changes of `tet-mesher`, newest first. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.2.0
+
+- **Triangle kinds:** `Face` (bottom, top, wall) and `Shell::with_faces` let the caller say which triangles are
+  walls, for surfaces whose facets only nearly stand upright. The kinds decide the inside test and the Lawson flips
+  of the recovery, survive edge splits, and a wrong count is refused with `Error::FaceCount`.
+- **Point limit per part:** `Options::point_limit` counts the input and interior points of each part; the points
+  of the surface recovery have a bound of their own.
+- **After moving points:** `fixed()` names the points that must stay and `polish()` runs the flips and the
+  smoothing once more.
+
 ## 0.1.0
 
 First release of the volume mesher that was developed for the bolted-joint program MCalc, as a library of its

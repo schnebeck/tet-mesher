@@ -62,8 +62,7 @@ fn split(shell: &mut Shell, edge: [usize; 2], middle: usize) -> bool {
         if has(edge[0]) && has(edge[1]) {
             let first = triangle.map(|point| if point == edge[1] { middle } else { point });
             let second = triangle.map(|point| if point == edge[0] { middle } else { point });
-            shell.triangles[at] = first;
-            shell.triangles.push(second);
+            shell.split_at(at, first, second);
             hit = true;
         }
         at += 1;

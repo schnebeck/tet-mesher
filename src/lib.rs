@@ -70,10 +70,10 @@ use std::fmt;
 
 pub use error::Error;
 pub use field::{SizeField, UniformSize};
-pub use improve::{improve, Angles, Improvement};
+pub use improve::{fixed, improve, polish, Angles, Improvement};
 pub use input::{Input, Options, DEFAULT_POINT_LIMIT};
 pub use quality::{closed, enclosed_volume, open_edges};
-pub use shell::Shell;
+pub use shell::{Face, Shell};
 pub use volume::{tetrahedralize, Block, Mesh};
 
 /// Counts of a finished mesh and what the improvement did.

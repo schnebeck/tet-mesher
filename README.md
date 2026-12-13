@@ -42,8 +42,10 @@ that mesher, free of anything joint-specific.
   by the triangulation you pass in; mid-side nodes for quadratic elements are up to the caller.
 - **Through holes yes, enclosed cavities no.** A shell may have any genus; a void sealed inside the same shell is
   filled with tetrahedra.
-- **Point limit.** A configurable limit (default 60 000 points) stops runs whose field is far too fine for the
-  geometry.
+- **Point limit.** A configurable limit (default 60 000 input and interior points per part) stops runs whose
+  field is far too fine for the geometry.
+- **Up is y.** The inside test casts rays along y, and triangles parallel to y count as walls. A caller that knows
+  better, for nearly upright facets, passes the kind of each triangle with `Shell::with_faces`.
 - **Single-threaded.** Each run uses the calling thread; separate runs can go in parallel threads.
 - **No angle guarantee.** The improvement raises the smallest dihedral angle as far as its flips and moves allow;
   it promises no fixed lower bound.

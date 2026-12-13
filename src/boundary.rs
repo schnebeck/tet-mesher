@@ -11,10 +11,12 @@
 //! closed surface of the block. A shell triangle that is still such a face
 //! keeps its corner order; every other free face joins the shell, turned
 //! outward or inward like the shell, and triangles that lost their
-//! tetrahedron leave it.
+//! tetrahedron leave it. A kept triangle keeps its kind; a joining face
+//! takes the kind of its corners.
 
 use std::collections::{HashMap, HashSet};
 
+use crate::shell::{face, Face};
 use crate::volume::Mesh;
 use crate::work::sorted;
 
@@ -43,13 +45,16 @@ fn free_faces(tets: &[[usize; 4]]) -> HashMap<[usize; 3], [usize; 3]> {
 /// Rebuilds every shell from the free faces of its block; `outward` tells
 /// for every shell whether its triangles face outward.
 pub fn rebuild(mesh: &mut Mesh, outward: &[bool]) {
+    let points = &mesh.points;
     for ((shell, block), out) in mesh.shells.iter_mut().zip(&mesh.blocks).zip(outward) {
         let free = free_faces(&block.tets);
         let mut kept: Vec<[usize; 3]> = Vec::with_capacity(free.len());
+        let mut kinds: Vec<Face> = Vec::with_capacity(free.len());
         let mut known = HashSet::new();
-        for triangle in &shell.triangles {
+        for (at, triangle) in shell.triangles.iter().enumerate() {
             if free.contains_key(&sorted(*triangle)) {
                 kept.push(*triangle);
+                kinds.push(shell.face(points, at));
                 known.insert(sorted(*triangle));
             }
         }
@@ -65,7 +70,11 @@ pub fn rebuild(mesh: &mut Mesh, outward: &[bool]) {
             })
             .collect();
         added.sort_unstable();
+        kinds.extend(added.iter().map(|triangle| face(points, *triangle)));
         kept.extend(added);
         shell.triangles = kept;
+        if shell.faces.is_some() {
+            shell.faces = Some(kinds);
+        }
     }
 }

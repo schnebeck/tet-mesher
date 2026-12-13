@@ -14,7 +14,7 @@
 //! so the ray does not run through an edge of a triangulation on a regular
 //! grid.
 
-use crate::shell::{face, Face, Shell};
+use crate::shell::{Face, Shell};
 
 /// Buckets of the plan grid along each axis, at most.
 const BUCKETS: usize = 256;
@@ -42,8 +42,9 @@ impl Solid {
         let flat: Vec<[[f64; 3]; 3]> = shell
             .triangles
             .iter()
-            .filter(|triangle| face(points, **triangle) != Face::Wall)
-            .map(|triangle| triangle.map(|point| points[point]))
+            .enumerate()
+            .filter(|(at, _)| shell.face(points, *at) != Face::Wall)
+            .map(|(_, triangle)| triangle.map(|point| points[point]))
             .collect();
         let boxes: Vec<[f64; 4]> = flat.iter().map(plan_box).collect();
         let low = [0, 1].map(|axis| boxes.iter().map(|b| b[axis]).fold(f64::MAX, f64::min));

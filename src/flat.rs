@@ -103,16 +103,23 @@ fn split(mesh: &mut Mesh, [a, b]: [usize; 2], middle: usize) {
     }
     for shell in &mut mesh.shells {
         let mut triangles = Vec::new();
-        for triangle in &shell.triangles {
+        let mut faces = Vec::new();
+        for (at, triangle) in shell.triangles.iter().enumerate() {
+            let kind = shell.faces.as_ref().map(|given| given[at]);
             if !(triangle.contains(&a) && triangle.contains(&b)) {
                 triangles.push(*triangle);
+                faces.extend(kind);
                 continue;
             }
             for end in [a, b] {
                 triangles.push(triangle.map(|corner| if corner == end { middle } else { corner }));
+                faces.extend(kind);
             }
         }
         shell.triangles = triangles;
+        if shell.faces.is_some() {
+            shell.faces = Some(faces);
+        }
     }
 }
 

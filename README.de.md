@@ -44,8 +44,10 @@ enthält den allgemeinen Kern dieses Vernetzers, ohne alles, was nur für Schrau
   übergebene Triangulierung ab; Seitenmittenknoten für quadratische Elemente ergänzt bei Bedarf der Aufrufer.
 - **Durchgangslöcher ja, eingeschlossene Hohlräume nein.** Eine Hülle darf beliebig viele Durchbrüche haben; ein
   Hohlraum, der vollständig in derselben Hülle eingeschlossen ist, wird mit Tetraedern gefüllt.
-- **Punktgrenze.** Eine einstellbare Grenze (voreingestellt 60 000 Punkte) beendet Läufe, deren Feld für die
-  Geometrie viel zu fein ist.
+- **Punktgrenze.** Eine einstellbare Grenze (voreingestellt 60 000 Eingabe- und Innenpunkte je Bauteil) beendet
+  Läufe, deren Feld für die Geometrie viel zu fein ist.
+- **Oben ist y.** Der Innentest schickt seine Strahlen entlang y, Dreiecke parallel zu y gelten als Wände. Stehen
+  Facetten nur beinahe senkrecht, gibt der Aufrufer die Art jedes Dreiecks mit `Shell::with_faces` selbst vor.
 - **Ein Thread je Lauf.** Ein Aufruf rechnet im aufrufenden Thread; mehrere Läufe können parallel in eigenen
   Threads laufen.
 - **Keine feste Winkelschranke.** Die Verbesserung hebt den kleinsten Diederwinkel so weit, wie ihre Flips und

@@ -78,7 +78,7 @@ impl fmt::Display for Improvement {
     }
 }
 
-/// Points of the shell triangles; they stay where they are.
+/// Points of the shell triangles; the improvement never moves them.
 pub fn fixed(mesh: &Mesh) -> HashSet<usize> {
     let mut points = HashSet::new();
     for shell in &mesh.shells {
@@ -112,7 +112,9 @@ pub fn angles(mesh: &Mesh, surface: &HashSet<usize>) -> Angles {
 }
 
 /// Flips and smoothing of the points off the `surface` in rounds, until a
-/// round changes nothing; returns the flips and the moves.
+/// round changes nothing; returns the flips and the moves. A caller that
+/// moves points after `improve`, for example onto a curved surface, can
+/// polish the mesh again with the points of `fixed` held.
 pub fn polish(mesh: &mut Mesh, surface: &HashSet<usize>) -> [usize; 2] {
     let mut done = [0, 0];
     for _ in 0..ROUNDS {

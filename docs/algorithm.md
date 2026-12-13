@@ -15,9 +15,9 @@ Before any work the input is refused with an `Error` when
 - a triangle names a missing point or one point twice (`BadTriangle`),
 - a shell is empty, not closed or not consistently oriented: every directed edge must be used exactly once, and its
   reverse exactly once (`OpenShell`),
+- a shell gives triangle kinds (`Shell::with_faces`) for a different number of triangles than it has (`FaceCount`),
 - the size field reports a smallest or largest length that is not positive and finite, or a smallest above the
-  largest (`SizeField`),
-- the input already has more points than the point limit (`TooManyPoints`).
+  largest (`SizeField`).
 
 Self-intersections are not detected; they lead to `Triangulation` later or to a wrong mesh.
 
@@ -29,8 +29,9 @@ the common numbering of the mesh: input points keep their numbers, interior and 
 
 ### 2.1 Inside test (`solid`)
 
-A ray from a point in +y crosses the closed shell an odd number of times when the point lies inside. Triangles
-parallel to y (no area in the x-z plane) never cross such a ray and are left out; the others sit in the buckets
+A ray from a point in +y crosses the closed shell an odd number of times when the point lies inside. Wall
+triangles never cross such a ray and are left out. A triangle is a wall when its projection onto the x-z plane has
+no area, or when the caller gave it the kind `Face::Wall`; the others sit in the buckets
 of a plan grid of at most 256 by 256 cells in x and z. The plan position is shifted by a tiny irrational amount so
 the ray does not run through an edge of a triangulation on a regular grid.
 
@@ -54,7 +55,7 @@ points share a sphere by construction, becomes an interior point when
 - no interior point taken so far is closer than 0.75 field lengths.
 
 Two hash grids with the cell size of the smallest field length answer the distance questions. After the seeding
-the point count is checked against the limit.
+the input and interior points of the part are checked against the point limit (`TooManyPoints`).
 
 ### 2.4 Delaunay insertion (`delaunay`, `insert`)
 
@@ -79,7 +80,8 @@ with an earlier point, a cavity that swallows a corner or a failed walk ends the
 After the insertion some surface triangles are not yet faces of the tetrahedralisation. The recovery works in at
 most 24 rounds:
 
-1. **Lawson flips:** two shell triangles in one plane of constant y whose quadrilateral is convex and whose fourth
+1. **Lawson flips:** two shell triangles in one plane of constant y, neither of them a wall, whose quadrilateral
+   is convex and whose fourth
    point lies inside the circle of the other three get the other diagonal. An edge is flipped only when every
    shell that holds it holds the same two triangles, so a common face of two parts stays identical. The outline of
    every flat region stays fixed, since its edges border triangles of another height. At most eight flips per edge
@@ -90,8 +92,8 @@ most 24 rounds:
    recovery).
 
 The recovery succeeds when a round finds nothing to split. It fails with `Triangulation` when the added points
-exceed the number of points before the recovery, or after 24 rounds. Afterwards the whole point count is checked
-against the limit once more.
+exceed the number of points before the recovery, or after 24 rounds. The point limit does not count the recovery
+points; this bound keeps them in check. Both halves of a split triangle keep its kind.
 
 ## 4. Inside classification (`classify`)
 
@@ -126,7 +128,8 @@ dihedral angle of the tetrahedra concerned.
    tetrahedron of any part holds) meet at an angle of at least 175 degrees lies flat on the surface. It is removed;
    its two inner faces become surface. The surface keeps its shape and the volume changes by the volume of the
    flat tetrahedron. When something was peeled, the flips run once more and every shell is rebuilt from the free
-   faces of its part (`boundary`), so the shells stay the exact surface of the tetrahedra.
+   faces of its part (`boundary`), so the shells stay the exact surface of the tetrahedra. Kept triangles keep
+   their kind; the faces the peeling uncovers take the kind of their corners.
 6. **Angles after:** the counts of step 3 again, now for the improved mesh.
 
 ## Properties that follow
@@ -137,6 +140,12 @@ dihedral angle of the tetrahedra concerned.
 - **Conforming parts:** shared edges are split in every shell that holds them and shared points are inserted into
   every part, so the meshes of touching parts meet face to face.
 - **Surface kept:** the input triangles are only split (recovery, flat tetrahedra), never coarsened or moved.
+
+## Afterwards (`fixed`, `polish`)
+
+A caller that moves points of the improved mesh, for instance onto a curved surface, can ask `fixed()` for the
+points that belong to a shell and so must stay, and run `polish()` afterwards: the flips and the smoothing of
+step 4 once more, without the splits and the peeling.
 
 ## Diagnostics
 

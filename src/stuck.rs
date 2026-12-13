@@ -16,7 +16,7 @@
 use std::collections::BTreeMap;
 
 use crate::balls::circumball;
-use crate::shell::{face, Shell};
+use crate::shell::Shell;
 use crate::work::{sorted, Work};
 
 fn angle(points: &[[f64; 3]], triangle: [usize; 3]) -> f64 {
@@ -52,13 +52,13 @@ pub fn report(points: &[[f64; 3]], shells: &[Shell], works: &[Work]) {
         let faces = work.faces();
         let tall = height(points, shell).max(1e-12);
         let mut kinds: BTreeMap<String, (usize, f64, f64)> = BTreeMap::new();
-        for triangle in &shell.triangles {
+        for (at, triangle) in shell.triangles.iter().enumerate() {
             if faces.contains(&sorted(*triangle)) {
                 continue;
             }
             let corners = triangle.map(|at| points[at]);
             let radius = circumball(corners).map_or(f64::MAX, |(_, radius)| radius);
-            let kind = format!("{:?}", face(points, *triangle));
+            let kind = format!("{:?}", shell.face(points, at));
             let entry = kinds.entry(kind).or_insert((0, 180.0, 0.0));
             entry.0 += 1;
             entry.1 = entry.1.min(angle(points, *triangle));

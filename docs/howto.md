@@ -46,6 +46,18 @@ it, but it never coarsens, moves or remeshes them. Make the surface triangles ab
 for near the surface; a surface that is much coarser than the field gives flat tetrahedra at the boundary, a much
 finer one simply gives small tetrahedra there.
 
+**Walls.** Triangles whose projection onto the x-z plane has no area are walls; the inside test along y leaves
+them out, and the recovery never flips them. A surface built from flat faces and walls, such as a cylinder whose
+facets only nearly stand upright, can say which triangles are walls, one `Face` per triangle:
+
+```rust
+use tet_mesher::{Face, Shell};
+
+let shell = Shell::new(0, triangles).with_faces(kinds); // kinds: Vec<Face>, one per triangle
+```
+
+The kinds then decide in place of the corners, and both halves of a split triangle keep the kind.
+
 You can check a shell before meshing with `tet_mesher::closed(&shell)`, list its unpaired edges with
 `open_edges(&shell)` and get its volume with `enclosed_volume(&points, &shell)` (positive for outward normals).
 
@@ -97,8 +109,9 @@ let (result, report) = mesh(&input, &field, &Options::default())?;
 println!("{report}");
 ```
 
-`Options::point_limit` caps the number of points of the whole mesh (default 60 000). The limit protects you from
-a field that is far too fine for the geometry; raise it when you need larger meshes:
+`Options::point_limit` caps the input and interior points of each part (default 60 000); the points the surface
+recovery adds come on top and have their own bound. The limit protects you from a field that is far too fine for
+the geometry; raise it when you need larger meshes:
 
 ```rust
 let options = Options { point_limit: 500_000 };
@@ -114,6 +127,9 @@ let improvement = improve(&mut result);
 println!("smallest dihedral angle {:.1} -> {:.1} degrees",
     improvement.before.smallest, improvement.after.smallest);
 ```
+
+If you move points of the improved mesh yourself, for instance onto a true circle, leave the points of `fixed(&result)`
+where they are and call `polish(&mut result)` afterwards; it runs the flips and the smoothing once more.
 
 ## Read the result
 
@@ -143,7 +159,8 @@ The module `shape` offers `volume6`, `smallest_dihedral` and `mean_ratio` for yo
 | `BadTriangle { shell, triangle }` | an index past the end of `points` or a triangle with a repeated corner | fix the triangle list |
 | `NonFinitePoint { point }` | NaN or infinity in a coordinate | fix the point |
 | `SizeField` | `smallest()` or `largest()` is zero, negative, infinite, or smallest > largest | return true positive bounds |
-| `TooManyPoints { points, limit }` | the field is too fine for the size of the geometry | coarsen the field or raise `point_limit`; `points` tells how far over the limit the mesh is |
+| `FaceCount { shell }` | `with_faces` got more or fewer kinds than the shell has triangles | give one `Face` per triangle |
+| `TooManyPoints { points, limit }` | the field is too fine for the size of the geometry | coarsen the field or raise `point_limit`; `points` tells how far over the limit the part is |
 | `Triangulation` | self-intersecting shells, duplicate coordinates, or very poor surface triangles (long slivers whose diametral balls reach far across the part) | repair the surface, make its triangles better shaped and closer to the field size |
 
 Set the environment variable `TET_MESHER_TRACE` to see on standard error what each stage did; after a failed

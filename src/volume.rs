@@ -146,7 +146,7 @@ pub fn tetrahedralize(
     field: &dyn SizeField,
     options: &Options,
 ) -> Result<Mesh, Error> {
-    check(input, field, options)?;
+    check(input, field)?;
     let start = Instant::now();
     let limit = options.point_limit;
     let mut points = input.points.clone();
@@ -157,9 +157,6 @@ pub fn tetrahedralize(
     let mut shells = input.shells.clone();
     let before = points.len();
     let rounds = recover(&mut points, &mut shells, &mut works)?;
-    if points.len() > limit {
-        return Err(too_many(points.len(), limit));
-    }
     crate::trace::line(|| {
         format!(
             "tet volume: recovered at {:.2} s",

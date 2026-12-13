@@ -21,7 +21,7 @@ use std::collections::HashMap;
 
 use robust::{incircle, orient2d, Coord};
 
-use crate::shell::{face, Face, Shell};
+use crate::shell::{Face, Shell};
 
 /// Flips per edge, at most, on average.
 const FLIPS: usize = 8;
@@ -69,10 +69,7 @@ fn flip_pair(
     edge: [usize; 2],
     pair: [usize; 2],
 ) -> Option<([usize; 3], [usize; 3])> {
-    if pair
-        .iter()
-        .any(|at| face(points, shell.triangles[*at]) == Face::Wall)
-    {
+    if pair.iter().any(|at| shell.face(points, *at) == Face::Wall) {
         return None;
     }
     let one = rotated(shell.triangles[pair[0]], edge[0], edge[1])?;

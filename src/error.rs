@@ -19,13 +19,15 @@ pub enum Error {
     NonFinitePoint { point: usize },
     /// A triangle refers to a point that does not exist or names one point twice.
     BadTriangle { shell: usize, triangle: usize },
+    /// The shell gives the kinds of its triangles, but not one per triangle.
+    FaceCount { shell: usize },
     /// The shell is not closed or not consistently oriented: some edge is
     /// not used exactly once in each direction.
     OpenShell { shell: usize },
     /// The size field reports a smallest or largest size that is not a
     /// positive finite number, or a smallest size above the largest.
     SizeField,
-    /// The mesh would need more points than the limit allows.
+    /// The input and interior points exceed the limit.
     TooManyPoints { points: usize, limit: usize },
     /// The Delaunay insertion failed or the recovery could not bring every
     /// surface triangle into the mesh within its bounds.
@@ -42,6 +44,10 @@ impl fmt::Display for Error {
             Error::BadTriangle { shell, triangle } => write!(
                 out,
                 "triangle {triangle} of shell {shell} refers to a missing or repeated point"
+            ),
+            Error::FaceCount { shell } => write!(
+                out,
+                "shell {shell} gives a kind for a different number of triangles"
             ),
             Error::OpenShell { shell } => write!(
                 out,

@@ -118,7 +118,8 @@ dihedral angle of the tetrahedra concerned.
    - **Flips** (`flip`): every tetrahedron with a dihedral angle below 20 degrees, worst first, tries to remove
      one of its edges (the ring of 3 to 7 tetrahedra around an inner edge becomes the best fan over a
      triangulation of the ring, which covers the 3-2 and 4-4 flips) and then the 2-3 flip at each of its faces.
-     A flip must keep every tetrahedron positive and gain at least 0.001 degrees. Shell faces are never touched:
+     Every triangle of the fan keeps the turn of the ring, so a fan that folds over itself yields a negative
+     tetrahedron. A flip must keep every tetrahedron positive and gain at least 0.001 degrees. Shell faces are never touched:
      a face on the shell has no partner tetrahedron and an edge on the shell has no closed ring. Up to three
      passes per part.
    - **Smoothing** (`smooth`): every interior point whose tetrahedra have a smallest angle below 30 degrees tries

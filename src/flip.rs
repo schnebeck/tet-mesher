@@ -10,7 +10,9 @@
 //! Flips that raise the smallest dihedral angle: two tetrahedra at an inner
 //! face become three, and the ring of tetrahedra around an inner edge
 //! becomes a fan of tetrahedra over a triangulation of the ring, which
-//! covers the 3-2 and 4-4 flips. Shell faces are never touched: a face of
+//! covers the 3-2 and 4-4 flips. Every triangle of the fan keeps the turn of
+//! the ring, so a fan that folds over itself gives a negative tetrahedron
+//! and is refused. Shell faces are never touched: a face of
 //! one tetrahedron of the block has no partner, and an edge on the shell has
 //! no closed ring.
 
@@ -116,6 +118,9 @@ fn remove_edge(star: &mut Star, points: &[[f64; 3]], a: usize, b: usize) -> bool
         return false;
     };
     let count = order.len();
+    // Triangles in ring order wind like the ring; the sign of a tetrahedron
+    // of the ring tells on which side of them a lies.
+    let a_below = !positive(points, [order[0], order[1], a, b]);
     let old: Vec<[usize; 4]> = ids.iter().map(|id| star.tets[*id]).collect();
     let floor = worst(points, &old);
     let mut best: Option<(f64, Vec<[usize; 4]>)> = None;
@@ -128,11 +133,7 @@ fn remove_edge(star: &mut Star, points: &[[f64; 3]], a: usize, b: usize) -> bool
                 order[(start + step + 1) % count],
             ];
             let [p, q, r] = triangle;
-            let upper = if positive(points, [p, q, r, a]) {
-                [p, q, r, a]
-            } else {
-                [q, p, r, a]
-            };
+            let upper = if a_below { [p, q, r, a] } else { [q, p, r, a] };
             new.push(upper);
             new.push([upper[1], upper[0], upper[2], b]);
         }
